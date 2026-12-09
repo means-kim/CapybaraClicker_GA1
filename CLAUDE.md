@@ -2,46 +2,79 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 프로젝트 개요
+## 게임
 
-CapybaraClicker는 카피바라를 주제로 한 2D 클리커(방치형) 게임 Unity 프로젝트입니다.
+세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity 6000.3.22f1과 URP 2D Renderer를 기준으로 하며, 씬은 `Assets/00_Scene/GameScene.unity` 하나다.
 
-- Unity 에디터 버전: **6000.3.22f1** (Unity 6) — `ProjectSettings/ProjectVersion.txt` 참고
-- 렌더 파이프라인: URP 17.3 (2D 렌더러, `Assets/Settings/` 에 설정 존재)
-- 입력: `com.unity.inputsystem` 1.20 (Input System 패키지 사용)
-- UI: uGUI + TextMeshPro (폰트: LilitaOne, ONE-Mobile-POP)
-- 단일 씬: `Assets/00_Scene/GameScene.unity`
+- 세로 1080×2400은 HUD와 UI_Login 프리팹의 Canvas Scaler 기준 해상도다. `ProjectSettings`의 기본 창 크기(1920×1080, 웹 960×600)와는 별개다.
 
-## 빌드 / 실행 / 테스트
+## 범위
 
-- 이 저장소에는 별도의 빌드 스크립트, CLI 래퍼, 린터 설정이 없습니다. 열기·플레이·빌드는 Unity 에디터(6000.3.22f1)에서 `GameScene`을 열어 진행합니다.
-- 현재 테스트 코드는 없습니다 (`com.unity.test-framework` 패키지만 설치됨). 테스트를 추가하면 Test Runner(EditMode/PlayMode)로 실행합니다.
-- 에디터 조작용으로 `unity-editor-mcp` MCP 서버와 `unity` CLI 스킬을 사용할 수 있습니다 (씬/에셋 편집, 컴파일, 플레이 제어 등).
-- IDE는 Rider/Visual Studio 모두 패키지가 설치되어 있습니다. `*.csproj`, `*.sln`, `Library/`, `Temp/`, `obj/`, `Logs/`, `UserSettings/` 는 생성물이므로 직접 수정하지 않습니다.
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 요청에 없는 기능은 추가하지 않는다.
 
-## 에셋 구조 (번호 접두사 폴더)
+## 용어
 
-| 폴더 | 내용 |
-|---|---|
-| `00_Scene` | 씬 (`GameScene`) |
-| `01_Script` | C# 스크립트 (현재 빈 템플릿 `test.cs` 뿐 — 게임 로직은 아직 초기 단계) |
-| `02_Prefab/Ingame` | Capybara, Duck, Stage, DamageFloater |
-| `02_Prefab/UI` | HUD, UI_Login, UI_AttendancePopup, UI_UpgradeItem |
-| `03_Sprite` | `Ingame/`, `UI/`(Attendance, Icon, Login, Main) 스프라이트 |
-| `04_Animation` | Capybara/Duck 애니메이터 컨트롤러 및 Idle 클립 |
-| `05_Audio` | BGM(`Capybara_Hot_Spring.mp3`), 클릭 SFX(`Click.wav`) |
-| `06_Font` | TMP 폰트 에셋 |
-| `07_Data` | 데이터 에셋용 (현재 비어 있음) |
+| 기획의 말 | 코드 이름 |
+| --- | --- |
+| 카피바라 | Capybara |
+| 오리의 자동 공격 | AutoClicker |
+| 골드·젬 | CurrencyType.Gold, CurrencyType.Gem |
+| 재화 | Currency |
+| 클릭 파워·자동 파워 | ClickPower, AutoPower |
+| 업그레이드 | UpgradeType, UpgradeSpec |
+| 계정 | Account |
+| 출석 | AttendanceManager |
 
-새 에셋은 위 번호 폴더 규칙에 맞춰 배치합니다. 프리팹 이름은 인게임은 이름 그대로, UI는 `UI_` 접두사(또는 `HUD`)를 사용하는 관례를 따릅니다.
+## 파일 자리
 
-## 구조상 참고 사항
+- 새 에셋은 `Assets` 아래의 기존 번호 폴더에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`(현재 비어 있음)에 둔다. 스크립트는 현재 빈 템플릿 `test.cs` 하나뿐이다.
+- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
+- GameScene의 Hierarchy는 `---Manager---`, `---Click---`, `---Game---`, `---UI---` 네 묶음이다(실제 오브젝트 이름에는 공백 패딩이 있다). Main Camera는 묶음 밖에 있다. 새 오브젝트도 맞는 묶음 아래에 둔다. Global Light 2D는 현재 씬에 없다.
+- Stage, Capybara, Duck 프리팹 인스턴스는 `---Game---` 아래에, HUD와 EventSystem은 `---UI---` 아래에, BGM(AudioSource)은 `---Manager---` 아래에 있다. Capybara 프리팹은 루트에 Box Collider 2D가 있고 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
+- Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `obj`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹(YAML) 수정과 에셋 이동은 Unity Editor 또는 `unity-editor-mcp`로 하고, `.meta` 파일은 에셋과 함께 관리한다.
 
-- 프리팹 구성으로 보아 게임은 **인게임(Stage + Capybara/Duck 클릭, DamageFloater로 데미지 표시)** 과 **UI(로그인 → 출석 팝업 → HUD, 업그레이드 항목 리스트)** 로 나뉩니다. 이를 구동하는 스크립트는 아직 없으므로, 로직 추가 시 `01_Script` 아래에 기능별(Ingame/UI/Data 등)로 나누는 것을 권장합니다.
-- 화면 기본 해상도는 1920x1080 (웹 960x600) 으로 설정되어 있습니다.
+## UI
 
-## Git 관련
+- 제공 UI 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
+- uGUI와 TextMeshPro를 사용한다. 기본 TMP 글꼴 대신 `Assets/06_Font`의 `LilitaOne SDF`와 `ONE-Mobile-POP SDF` 에셋을 쓰고, 세로 화면에서 배치를 확인한다.
 
-- 현재 `main` 브랜치에 커밋이 없고 `Assets/`, `Packages/`, `ProjectSettings/` 등이 모두 미추적 상태입니다. `.gitattributes`/`.gitignore` 도 아직 커밋 전입니다.
-- Unity 프로젝트이므로 `.meta` 파일은 반드시 에셋과 함께 커밋해야 합니다 (GUID 참조 유지).
-- `.unity`, `.prefab`, `.anim`, `.controller` 는 YAML 텍스트이므로 직접 편집하기보다 에디터/MCP 도구로 수정하는 것이 안전합니다.
+## 입력
+
+- 신형 Input System만 쓴다(`ProjectSettings`의 Active Input Handling이 Input System Package). 누름은 `Pointer.current`로 받고 `Input.GetMouseButtonDown`은 쓰지 않는다.
+- 액션 파일은 `Assets/Settings/InputSystem_Actions.inputactions`다. uGUI의 EventSystem에는 `InputSystemUIInputModule`을 쓴다(GameScene에 이미 붙어 있다).
+
+## 코드 규칙
+
+Microsoft .NET 코딩 컨벤션을 따른다. 아래 서식·이름 규칙 중 private 필드(`_camelCase`)·const·static readonly(PascalCase)·접근성 한정자·들여쓰기·중괄호는 `.editorconfig`(`Assets/01_Script/**.cs`에만 적용)로 검사된다.
+
+| 대상 | 규칙 | 예 |
+| --- | --- | --- |
+| 클래스·메서드·프로퍼티·이벤트 | PascalCase | Capybara, Hit, ClickPower |
+| private 필드 | _camelCase | _clickPower |
+| 매개변수·지역 변수 | camelCase | damage |
+| const·static readonly | PascalCase | MaxLevel |
+| 인터페이스 | I + PascalCase | IFeedback |
+| 들여쓰기 | 공백 4칸 | |
+| 중괄호 | 새 줄에서 연다 | |
+
+Unity에서 더 지키는 것:
+
+- 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
+- `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
+- 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+
+## 커밋
+
+`core.hooksPath`가 `.husky`로 설정되어 있고 두 훅이 동작한다. `core.hooksPath`는 `.git/config`에 있어 저장소에 포함되지 않으므로, 새로 클론하면 `git config core.hooksPath .husky`를 다시 설정해야 한다.
+
+- `commit-msg`: 첫 줄이 `type: 설명` 형식이어야 한다. type은 `feat`(기능 추가), `fix`(버그 수정), `refactor`(동작은 그대로 구조 변경), `chore`(설정·패키지 등 기타)이며 예는 `feat: 카피바라 클릭 구현`이다. `Merge`, `Revert`, `fixup!`, `squash!`로 시작하면 검사하지 않는다.
+- `pre-commit`: 스테이징된 `Assets/01_Script/*.cs`를 `dotnet format style Tools/Lint/Lint.csproj --verify-no-changes --severity warn`으로 검사한다. 자동 수정은 `--verify-no-changes`를 뺀 같은 명령이다. `Tools/Lint/Lint.csproj`는 검사 전용이며 빌드에 쓰지 않는다.
+- `.husky/task-runner.json`은 Husky.Net 예제 작업만 있고 훅에서 쓰이지 않는다.
+
+## 작업 방식
+
+- 요청받은 범위 밖의 파일을 고치지 않는다.
+- 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- 테스트 코드는 없다(`com.unity.test-framework` 패키지만 설치됨).
