@@ -1,0 +1,18 @@
+#!/bin/sh
+# 커밋 메시지 형식 검사: "type: 설명" (type = feat | fix | refactor | chore)
+
+first_line=$(head -n 1 "$1")
+
+# 머지/리버트/fixup 커밋은 통과
+case "$first_line" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
+esac
+
+if ! printf '%s' "$first_line" | grep -Eq '^(feat|fix|refactor|chore): .+'; then
+  echo "커밋 메시지 형식이 올바르지 않습니다."
+  echo "  형식: <type>: <설명>"
+  echo "  type: feat(기능 추가) | fix(버그 수정) | refactor(구조 변경) | chore(설정 등 기타)"
+  echo "  예)   feat: 카피바라 클릭 구현"
+  echo "  입력: $first_line"
+  exit 1
+fi

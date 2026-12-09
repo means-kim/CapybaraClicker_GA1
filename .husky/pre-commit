@@ -1,0 +1,21 @@
+#!/bin/sh
+# 커밋 전 검사: 스테이징된 게임 코드(Assets/01_Script/*.cs)가 .editorconfig 규칙을 지키는지 확인한다.
+
+staged=$(git diff --cached --name-only --diff-filter=ACM -- 'Assets/01_Script/*.cs')
+
+# 검사할 C# 파일이 없으면 통과
+[ -z "$staged" ] && exit 0
+
+if ! command -v dotnet >/dev/null 2>&1; then
+  echo "pre-commit: dotnet SDK를 찾을 수 없어 검사를 건너뜁니다."
+  exit 0
+fi
+
+echo "pre-commit: 코드 스타일 검사 중..."
+# 스테이징된 파일만 검사 (Lint.csproj 기준, .editorconfig 경고 이상이면 실패)
+if ! dotnet format style Tools/Lint/Lint.csproj --verify-no-changes --severity warn --no-restore --include $staged; then
+  echo ""
+  echo "코드 스타일 위반이 있습니다. 수정 후 다시 커밋하세요."
+  echo "  자동 수정: dotnet format style Tools/Lint/Lint.csproj --severity warn"
+  exit 1
+fi
