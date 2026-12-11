@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Networking;
 using System.Collections;
+using System.Threading.Tasks;
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -32,15 +33,22 @@ public class UI_Calculate : MonoBehaviour
         _divideButton.onClick.AddListener(() => OnOperation(OperationType.div));
     }
 
-    private void OnOperation(OperationType type)
+    private async void OnOperation(OperationType type)
     {
         int number1 = int.Parse(_number1InputField.text);
         int number2 = int.Parse(_number2InputField.text);
         
-        StartCoroutine(GetCalculate(number1, number2, type));
+        // StartCoroutine(GetCalculate(number1, number2, type));
+        // 1. 결과값을 네트워크로 받아오고
+        // 호출과 결과값을 기다릴 수 있고 UI와 분리할 수도 있다.
+        string result = await GetCalculate(number1, number2, type);
+
+        // 2. 그 결과값을 UI에 적용하고싶다.
+        _resultText.text = result;
+        
     }
     
-    private IEnumerator GetCalculate(int number1, int number2, OperationType type)
+    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
     {
         // HTTP(하이퍼 문자열 전송 약속) 웹 서버는
         // 요청(Request)를 보내면
@@ -52,17 +60,17 @@ public class UI_Calculate : MonoBehaviour
         UnityWebRequest request = UnityWebRequest.Get(finalUrl);
         
         // 2. 요청을 보낸다. 응답을 비동기로 기다린다. (함수를 실행한다.)
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
         
         // 3. 요청이 실패한다면 이유를 확인한다.
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"텍스트를 받지 못했습니다: {request.result}, {request.error}");
-            yield break;
+            return null;
         }
-        
-        // 응답에 데이터를 확인한다.
-        Debug.Log(request.downloadHandler.text);
-        _resultText.text = request.downloadHandler.text;
+
+        return request.downloadHandler.text;
+
+        // _resultText.text = request.downloadHandler.text;
     }
 }
