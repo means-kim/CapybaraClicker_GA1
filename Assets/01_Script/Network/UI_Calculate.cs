@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.Networking;
 using System.Collections;
 
-public class UI : MonoBehaviour
+public class UI_Calculate : MonoBehaviour
 {
     public enum OperationType
     {

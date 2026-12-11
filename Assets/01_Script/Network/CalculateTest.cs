@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 public class CalculateTest : MonoBehaviour
 {
     // 0. ur: 특정 데이터가 있는 "주소"
-    [SerializeField] private string _url = "https://127.0.0.1:8000/calculate";
+    [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
     [SerializeField] private string _operation = "add"; // add, sub, mul, div
     [SerializeField, FormerlySerializedAs("number1")] private int _number1 = 30;
     [SerializeField, FormerlySerializedAs("number2")] private int _number2 = 50;
