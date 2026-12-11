@@ -41,14 +41,14 @@ public class UI_Calculate : MonoBehaviour
         // StartCoroutine(GetCalculate(number1, number2, type));
         // 1. 결과값을 네트워크로 받아오고
         // 호출과 결과값을 기다릴 수 있고 UI와 분리할 수도 있다.
-        string result = await GetCalculate(number1, number2, type);
+        string result = await GetCalculateAsync(number1, number2, type);
 
         // 2. 그 결과값을 UI에 적용하고싶다.
         _resultText.text = result;
         
     }
     
-    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
+    private async Task<string> GetCalculateAsync(int number1, int number2, OperationType type)
     {
         // HTTP(하이퍼 문자열 전송 약속) 웹 서버는
         // 요청(Request)를 보내면
