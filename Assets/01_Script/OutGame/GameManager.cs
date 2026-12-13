@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 골드·젬과 클릭 파워·자동 파워 같은 게임 전역 값을 관리하는 클래스
@@ -14,6 +15,10 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     public double Gold => _gold;
     public double Gem => _gem;
+    
+    // 규칙 1. 매니저는 UI를 모른다.
+    // 골드나 젬이 바뀌면 알린다. 받는 쪽은 Gold·Gem 프로퍼티로 값을 읽는다
+    public event Action OnCurrencyChanged;
 
     public void AddGold(double amount)
     {
@@ -25,6 +30,10 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 골드를 더한다
         _gold += amount;
+        Debug.Log($"Gold: {_gold}");
+
+        // 재화가 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
     }
 
     public bool TrySpendGold(double amount)
@@ -37,6 +46,9 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 골드를 뺀다
         _gold -= amount;
+
+        // 재화가 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
         return true;
     }
 
@@ -50,6 +62,9 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 젬을 더한다
         _gem += amount;
+
+        // 재화가 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
     }
 
     public bool TrySpendGem(double amount)
@@ -62,6 +77,9 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 젬을 뺀다
         _gem -= amount;
+
+        // 재화가 바뀌었음을 알린다
+        OnCurrencyChanged?.Invoke();
         return true;
     }
 }
