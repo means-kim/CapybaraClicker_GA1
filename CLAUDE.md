@@ -71,6 +71,8 @@ Unity에서 더 지키는 것:
 
 ## 커밋
 
+- 브랜치를 따로 만들지 않고 기능 개발·수정·커밋·푸시를 모두 `main`에서 한다. 사용자가 요청하지 않으면 새 브랜치를 만들지 않는다.
+
 `core.hooksPath`가 `.husky`로 설정되어 있고 두 훅이 동작한다. `core.hooksPath`는 `.git/config`에 있어 저장소에 포함되지 않으므로, 새로 클론하면 `git config core.hooksPath .husky`를 다시 설정해야 한다.
 
 - `commit-msg`: 첫 줄이 `type: 설명` 형식이어야 한다. type은 `feat`(기능 추가), `fix`(버그 수정), `refactor`(동작은 그대로 구조 변경), `chore`(설정·패키지 등 기타)이며 예는 `feat: 카피바라 클릭 구현`이다. `Merge`, `Revert`, `fixup!`, `squash!`로 시작하면 검사하지 않는다.
