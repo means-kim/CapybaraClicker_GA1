@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "카피바라 클리커 인게임 구조: 타격에서 골드와 연출까지",
+    "output": ".archify/architecture-ingame-20261214-000026/ingame-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "ko",
+    "repository": {
+      "url": "https://github.com/means-kim/CapybaraClicker_GA1.git",
+      "provider": "github",
+      "revision": "0c0bffb76301c4bd7a714b43e16fd9ef70b419a0"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "입력 (타격을 일으킴)"
+        },
+        "backend": {
+          "label": "인게임 로직"
+        },
+        "database": {
+          "label": "전역 상태 (매니저)"
+        },
+        "external": {
+          "label": "UI"
+        },
+        "cloud": {
+          "label": "피드백 (IFeedBack)"
+        },
+        "messagebus": {
+          "label": "풀링"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "clicker",
+      "type": "frontend",
+      "label": "Clicker",
+      "sublabel": "손 클릭 · Pointer.current",
+      "explanation": "Update → HandleClick. 이번 프레임에 누른 위치를 월드 좌표로 바꾸고 Physics2D.OverlapPoint로 콜라이더를 찾는다. Capybara 컴포넌트가 있으면 GameManager.ClickPower를 대미지로, ClickType.Manual로 Hit을 부른다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/Click/Clicker.cs",
+          "line": 14,
+          "end_line": 39
+        }
+      ],
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "auto",
+      "type": "frontend",
+      "label": "AutoClicker",
+      "sublabel": "오리 자동 공격 · _interval마다",
+      "explanation": "Update → HandleAutoHit. 경과 시간이 _interval(기본 1초)을 넘으면 GameManager.AutoPower를 대미지로, 카피바라 위치와 ClickType.Auto로 Hit을 부른다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/Click/AutoClicker.cs",
+          "line": 22,
+          "end_line": 42
+        }
+      ],
+      "pos": [
+        280,
+        40
+      ],
+      "size": [
+        170,
+        60
+      ]
+    },
+    {
+      "id": "capybara",
+      "type": "backend",
+      "label": "Capybara.Hit()",
+      "sublabel": "ClickInfo 생성 후 두 갈래로 나눔",
+      "tag": "분기점",
+      "explanation": "Hit(damage, hitPosition, clickType)이 읽기 전용 ClickInfo를 만들고, 먼저 GameManager.AddGold로 골드를 올린 뒤 FeedBackContainer.PlayAll로 연출을 재생한다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/Capybara/Capybara.cs",
+          "line": 13,
+          "end_line": 24
+        },
+        {
+          "path": "Assets/01_Script/InGame/Click/ClickInfo.cs",
+          "line": 11,
+          "end_line": 23
+        }
+      ],
+      "pos": [
+        160,
+        190
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "gm",
+      "type": "database",
+      "label": "GameManager",
+      "sublabel": "골드·젬 · ClickPower·AutoPower",
+      "tag": "싱글톤",
+      "explanation": "AddGold는 0 이하를 무시하고 _gold를 더한 뒤 OnCurrencyChanged를 발생시킨다. 매니저는 UI를 참조하지 않는다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/OutGame/GameManager.cs",
+          "line": 13,
+          "end_line": 37
+        }
+      ],
+      "pos": [
+        150,
+        350
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "uicurrency",
+      "type": "external",
+      "label": "UI_Currency",
+      "sublabel": "Refresh로 골드·젬 텍스트 갱신",
+      "explanation": "Start에서 OnCurrencyChanged에 Refresh를 구독하고 OnDestroy에서 null 확인 후 해제한다. Refresh는 GameManager.Gold·Gem을 읽어 K·M 단위로 표시한다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/UI/Currency/UI_Currency.cs",
+          "line": 10,
+          "end_line": 33
+        }
+      ],
+      "pos": [
+        150,
+        520
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "container",
+      "type": "backend",
+      "label": "FeedBackContainer",
+      "sublabel": "자신·자식의 IFeedBack 모음",
+      "explanation": "Awake에서 GetComponentsInChildren<IFeedBack>()으로 피드백을 모으고, PlayAll이 각 피드백의 Play(clickInfo)를 차례로 부른다.",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/FeedBackContainer.cs",
+          "line": 8,
+          "end_line": 21
+        },
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/IFeedBack.cs",
+          "line": 3,
+          "end_line": 7
+        }
+      ],
+      "pos": [
+        520,
+        200
+      ],
+      "size": [
+        150,
+        190
+      ]
+    },
+    {
+      "id": "fb-scale",
+      "type": "cloud",
+      "label": "ScaleFeedBack",
+      "sublabel": "움찔 DOPunchScale",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/ScaleFeedBack.cs",
+          "line": 12,
+          "end_line": 18
+        }
+      ],
+      "pos": [
+        760,
+        40
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fb-flash",
+      "type": "cloud",
+      "label": "FlashFeedBack",
+      "sublabel": "색 번쩍 DOColor",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/FlashFeedBack.cs",
+          "line": 18,
+          "end_line": 24
+        }
+      ],
+      "pos": [
+        760,
+        130
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fb-shake",
+      "type": "cloud",
+      "label": "CameraShakeFeedBack",
+      "sublabel": "카메라 흔들기 · 손 클릭만",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/CameraShakeFeedBack.cs",
+          "line": 31,
+          "end_line": 52
+        }
+      ],
+      "pos": [
+        760,
+        220
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fb-sound",
+      "type": "cloud",
+      "label": "SoundFeedBack",
+      "sublabel": "피치 랜덤 효과음",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/SoundFeedBack.cs",
+          "line": 14,
+          "end_line": 18
+        }
+      ],
+      "pos": [
+        760,
+        310
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fb-floater",
+      "type": "cloud",
+      "label": "DamageFloaterFeedBack",
+      "sublabel": "대미지 숫자 띄우기",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/DamageFloaterFeedBack.cs",
+          "line": 32,
+          "end_line": 51
+        }
+      ],
+      "pos": [
+        760,
+        400
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "fb-effect",
+      "type": "cloud",
+      "label": "EffectFeedBack",
+      "sublabel": "파티클 · _manualOnly 선택",
+      "sources": [
+        {
+          "path": "Assets/01_Script/InGame/FeedBack/EffectFeedBack.cs",
+          "line": 28,
+          "end_line": 52
+        }
+      ],
+      "pos": [
+        760,
+        490
+      ],
+      "size": [
+        180,
+        60
+      ]
+    },
+    {
+      "id": "pool",
+      "type": "messagebus",
+      "label": "PoolFactory<T>",
+      "sublabel": "LeanPool 래퍼",
+      "sources": [
+        {
+          "path": "Assets/01_Script/Core/PoolFactory.cs",
+          "line": 5,
+          "end_line": 25
+        }
+      ],
+      "pos": [
+        1060,
+        445
+      ],
+      "size": [
+        150,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "입력",
+      "wraps": [
+        "clicker",
+        "auto"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "골드 갈래",
+      "wraps": [
+        "gm",
+        "uicurrency"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "연출 갈래 (Capybara 자식)",
+      "wraps": [
+        "container",
+        "fb-scale",
+        "fb-flash",
+        "fb-shake",
+        "fb-sound",
+        "fb-floater",
+        "fb-effect"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-manual",
+      "from": "clicker",
+      "to": "capybara",
+      "label": "Hit(ClickPower, Manual)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-auto",
+      "from": "auto",
+      "to": "capybara",
+      "label": "Hit(AutoPower, Auto)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-gold",
+      "from": "capybara",
+      "to": "gm",
+      "label": "① AddGold(대미지)"
+    },
+    {
+      "id": "c-feedback",
+      "from": "capybara",
+      "to": "container",
+      "label": "② PlayAll(clickInfo)"
+    },
+    {
+      "id": "e-subscribe",
+      "from": "uicurrency",
+      "to": "gm",
+      "label": "구독 +=",
+      "variant": "dashed"
+    },
+    {
+      "id": "e-fire",
+      "from": "gm",
+      "to": "uicurrency",
+      "label": "OnCurrencyChanged 발생",
+      "variant": "dashed"
+    },
+    {
+      "id": "p-scale",
+      "from": "container",
+      "to": "fb-scale",
+      "label": "Play"
+    },
+    {
+      "id": "p-flash",
+      "from": "container",
+      "to": "fb-flash",
+      "label": "Play"
+    },
+    {
+      "id": "p-shake",
+      "from": "container",
+      "to": "fb-shake",
+      "label": "Play"
+    },
+    {
+      "id": "p-sound",
+      "from": "container",
+      "to": "fb-sound",
+      "label": "Play"
+    },
+    {
+      "id": "p-floater",
+      "from": "container",
+      "to": "fb-floater",
+      "label": "Play"
+    },
+    {
+      "id": "p-effect",
+      "from": "container",
+      "to": "fb-effect",
+      "label": "Play"
+    },
+    {
+      "id": "pool-floater",
+      "from": "fb-floater",
+      "to": "pool",
+      "label": "Create·Release"
+    },
+    {
+      "id": "pool-effect",
+      "from": "fb-effect",
+      "to": "pool",
+      "label": "Create·Release"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "선 읽는 법",
+      "items": [
+        "실선: 메서드 호출 (굵은 선은 타격 진입)",
+        "점선: 이벤트 구독과 발생 (OnCurrencyChanged)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "골드 갈래",
+      "items": [
+        "Hit이 AddGold를 먼저 부르고 PlayAll을 부른다",
+        "GameManager는 UI를 모르고 이벤트만 발생시킨다",
+        "UI_Currency는 Refresh에서 Gold·Gem을 읽고, OnDestroy에서 구독을 해제한다"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "연출 갈래",
+      "items": [
+        "새 피드백은 IFeedBack 클래스를 붙이기만 하면 된다",
+        "손 클릭만: CameraShake, EffectFeedBack(_manualOnly 켤 때)",
+        "대미지 숫자와 파티클은 PoolFactory로 재사용한다"
+      ]
+    }
+  ]
+}
