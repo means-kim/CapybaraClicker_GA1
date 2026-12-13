@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 범위
 
 - 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
-- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
 - 요청에 없는 기능은 추가하지 않는다.
 
 ## 용어
@@ -66,6 +66,7 @@ Unity에서 더 지키는 것:
 - 싱글톤은 `_instance`와 `Awake` 중복 검사를 직접 쓰지 않고 `Assets/01_Script/Core/SingletonBehaviour.cs`를 상속한다(예: `public class GameManager : SingletonBehaviour<GameManager>`). `Awake`나 `OnDestroy`를 재정의할 때는 `protected override`로 쓰고 `base.Awake()`·`base.OnDestroy()`를 호출한다.
 - 매니저는 UI를 모른다. 매니저 코드에서 UI 클래스나 UI 컴포넌트(`TextMeshProUGUI` 등)를 참조하지 않는다. 데이터가 바뀌면 매니저는 `public event Action On~Changed`를 발생시키고, UI가 그 이벤트를 구독해 스스로 갱신한다(옵저버 패턴, 예: `GameManager.OnCurrencyChanged` → `UI_Currency.Refresh`). UI는 `Update`에서 매 프레임 값을 다시 그리지 않는다.
 - 이벤트 구독은 `Start`에서 하고 해제는 `OnDestroy`에서 한다. 해제할 때는 매니저 인스턴스가 이미 사라졌을 수 있으니 null을 확인한다.
+- 반복해서 생기고 사라지는 오브젝트(이펙트, 대미지 플로터 등)는 `Instantiate`/`Destroy`를 쓰지 않고 오브젝트 풀링을 쓴다. 풀링은 LeanPool(`Assets/Plugins/CW/LeanPool`, `Lean.Pool`)을 쓰되 `Assets/01_Script/Core/PoolFactory.cs`의 `PoolFactory<T>`(`Create`/`Release`)로 감싸서 호출한다. 피드백 같은 사용처에서 `LeanPool`을 직접 부르지 않는다. 풀링할 프리팹은 끝나면 스스로 파괴되지 않게 한다(예: ParticleSystem Stop Action을 `None`으로).
 - 함수를 나눌 때 재사용하지 않는 코드는 잘게 추상화하지 않는다. 분리는 진입 메서드(`Update` 등)에서 1~2단계 깊이까지만 한다. 예: `Update` → `HandleClick`.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 
