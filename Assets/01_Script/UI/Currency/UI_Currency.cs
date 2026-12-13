@@ -27,8 +27,8 @@ public class UI_Currency : MonoBehaviour
 
     private void Refresh()
     {
-        // 현재 골드와 젬을 천 단위 구분 기호로 표시한다
-        _goldText.text = GameManager.Instance.Gold.ToString("N0");
-        _gemText.text = GameManager.Instance.Gem.ToString("N0");
+        // 골드와 젬을 K·M 단위로 줄여 표시한다
+        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
+        _gemText.text = GameManager.Instance.Gem.ToFormattedString();
     }
 }
