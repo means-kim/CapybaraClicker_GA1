@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-public class ScaleFeedBack : MonoBehaviour
+public class ScaleFeedBack : MonoBehaviour, IFeedBack
 {
     [Header("움찔 (DOPunchScale)")]
     [SerializeField] private float _punchScale = 0.2f;
@@ -9,7 +9,7 @@ public class ScaleFeedBack : MonoBehaviour
     [SerializeField] private int _punchVibrato = 5;
     [SerializeField] private float _punchElasticity = 0.5f;
 
-    public void PlayScale()
+    public void Play()
     {
         // 1. Punch
         transform.DOKill();
