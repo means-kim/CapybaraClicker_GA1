@@ -1,8 +1,9 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 타격 위치에 대미지 숫자를 띄워 올리고 흐려지면 스스로 사라지는 클래스
+// 타격 위치에 대미지 숫자를 띄워 올리고 흐려지면 끝났다고 알리는 클래스
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -39,13 +40,13 @@ public class DamageFloater : MonoBehaviour
         }
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        // 오브젝트가 먼저 사라지면 남은 Tween을 끊는다
+        // 풀로 돌아가거나 파괴되면 남은 Tween을 끊는다
         _sequence?.Kill();
     }
 
-    public void Show(ClickInfo clickInfo)
+    public void Show(ClickInfo clickInfo, Action<DamageFloater> onFinished)
     {
         // 글자 칸이 비어 있으면 연출할 수 없다
         if (_damageText == null)
@@ -75,7 +76,7 @@ public class DamageFloater : MonoBehaviour
         _sequence.Join(transform.DOMoveY(startY + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, value => _damageText.color = value, 0f, _fadeDuration));
 
-        // 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 끝나면 호출한 쪽에 알려 풀로 돌려보내게 한다
+        _sequence.OnComplete(() => onFinished?.Invoke(this));
     }
 }
