@@ -5,18 +5,16 @@ using UnityEngine;
 public class PoolFactory<T> where T : Component
 {
     private readonly T _prefab;
-    private readonly Transform _parent;
 
-    public PoolFactory(T prefab, Transform parent)
+    public PoolFactory(T prefab)
     {
         _prefab = prefab;
-        _parent = parent;
     }
 
     public T Create(Vector3 position, Quaternion rotation)
     {
         // 풀에서 인스턴스를 꺼낸다 (풀이 비어 있으면 LeanPool이 새로 만든다)
-        return LeanPool.Spawn(_prefab, position, rotation, _parent);
+        return LeanPool.Spawn(_prefab, position, rotation);
     }
 
     public void Release(T instance, float delay = 0f)

@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 // 타격 위치에 랜덤한 오프셋을 더해 대미지 숫자(DamageFloater)를 띄우는 피드백
@@ -6,14 +5,13 @@ public class DamageFloaterFeedBack : MonoBehaviour, IFeedBack
 {
     [Header("참조")]
     [SerializeField] private DamageFloater _floaterPrefab;
-    [SerializeField] private Transform _floaterParent;
 
     [Header("랜덤 오프셋 (월드 단위)")]
     [SerializeField] private float _offsetRangeX = 0.4f;
     [SerializeField] private float _offsetRangeY = 0.2f;
 
     private PoolFactory<DamageFloater> _factory;
-    private Action<DamageFloater> _onFinished;
+    private System.Action<DamageFloater> _onFinished;
 
     private void Awake()
     {
@@ -25,7 +23,7 @@ public class DamageFloaterFeedBack : MonoBehaviour, IFeedBack
         }
 
         // 숫자를 만들고 돌려받을 팩토리를 준비한다
-        _factory = new PoolFactory<DamageFloater>(_floaterPrefab, _floaterParent);
+        _factory = new PoolFactory<DamageFloater>(_floaterPrefab);
 
         // 연출이 끝난 숫자를 돌려보낼 콜백을 한 번만 만들어 재사용한다
         _onFinished = floater => _factory.Release(floater);
