@@ -324,6 +324,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 131394560}
+    - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 131394561}
     - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 781891136}
@@ -397,6 +400,22 @@ MonoBehaviour:
   _floaterParent: {fileID: 0}
   _offsetRangeX: 0.4
   _offsetRangeY: 0.2
+--- !u!114 &131394561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131394555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c658b9e813ec445b096b36fd061583, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectFeedBack
+  _effectPrefab: {fileID: 570832250925526149, guid: 8a898e6b26513c1b213495ea704fd8b4, type: 3}
+  _effectParent: {fileID: 0}
+  _lifetime: 2
+  _manualOnly: 0
 --- !u!1 &159399040
 GameObject:
   m_ObjectHideFlags: 0
