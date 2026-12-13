@@ -11,12 +11,12 @@ public class FeedBackContainer : MonoBehaviour
         _feedBacks = GetComponentsInChildren<IFeedBack>();
     }
 
-    public void PlayAll()
+    public void PlayAll(ClickInfo clickInfo)
     {
-        // 모은 피드백을 차례로 재생한다
+        // 모은 피드백에 타격 정보를 넘겨 차례로 재생한다
         foreach (IFeedBack feedBack in _feedBacks)
         {
-            feedBack.Play();
+            feedBack.Play(clickInfo);
         }
     }
 }

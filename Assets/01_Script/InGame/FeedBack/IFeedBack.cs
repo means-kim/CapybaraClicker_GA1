@@ -2,6 +2,6 @@ using UnityEngine;
 
 public interface IFeedBack
 {
-    void Play();
+    void Play(ClickInfo clickInfo);
 
 }

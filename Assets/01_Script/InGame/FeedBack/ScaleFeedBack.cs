@@ -9,7 +9,7 @@ public class ScaleFeedBack : MonoBehaviour, IFeedBack
     [SerializeField] private int _punchVibrato = 5;
     [SerializeField] private float _punchElasticity = 0.5f;
 
-    public void Play()
+    public void Play(ClickInfo clickInfo)
     {
         // 1. Punch
         transform.DOKill();
