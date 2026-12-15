@@ -19,7 +19,7 @@ public class UI_Currency : MonoBehaviour
     private void OnDestroy()
     {
         // 매니저가 먼저 사라졌을 수 있으니 확인하고 구독을 끊는다
-        if (GameManager.Instance != null)
+        if (CurrencyManager.Instance != null)
         {
             CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
         }
