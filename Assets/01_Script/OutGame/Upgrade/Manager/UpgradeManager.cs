@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 업그레이드 테이블로 종류별 Upgrade를 만들고 레벨업을 관리하는 싱글톤 매니저
+public class UpgradeManager : SingletonBehaviour<UpgradeManager>
+{
+    [SerializeField] private UpgradeSpecTableSO _specTable;
+
+    private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+
+    // 업그레이드 레벨을 저장하고 불러오는 저장소
+    private IUpgradeRepository _repository;
+
+    // 업그레이드 레벨이 오르면 알린다. 받는 쪽은 Get으로 값을 읽는다
+    public event Action OnUpgradeChanged;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        // 중복 인스턴스로 제거될 때는 만들지 않는다
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // PlayerPrefs 저장소를 만든다
+        _repository = new PlayerPrefsUpgradeRepository();
+
+        // 테이블이 없으면 만들 수 없다
+        if (_specTable == null)
+        {
+            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
+        }
+
+        // 테이블 줄마다 저장된 레벨의 Upgrade를 만들고 겹친 종류를 모은다
+        List<UpgradeType> duplicated = new List<UpgradeType>();
+        foreach (UpgradeSpec spec in _specTable.Specs)
+        {
+            // 저장된 레벨이 범위를 벗어났으면 0부터 최대 레벨 안으로 맞춘다
+            int savedLevel = Math.Clamp(_repository.Load(spec.Type), 0, Math.Max(0, spec.MaxLevel));
+            Upgrade upgrade = new Upgrade(spec, savedLevel);
+            if (!_upgrades.TryAdd(upgrade.Type, upgrade))
+            {
+                duplicated.Add(upgrade.Type);
+            }
+        }
+
+        // 빠진 종류를 모은다
+        List<UpgradeType> missing = new List<UpgradeType>();
+        foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+        {
+            if (!_upgrades.ContainsKey(type))
+            {
+                missing.Add(type);
+            }
+        }
+
+        // 다섯 종류가 한 번씩이 아니면 무엇이 빠졌거나 겹쳤는지 적어 예외를 던진다
+        if (missing.Count > 0 || duplicated.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"업그레이드 테이블에는 모든 종류가 한 번씩 있어야 합니다. 빠진 종류: [{string.Join(", ", missing)}], 겹친 종류: [{string.Join(", ", duplicated)}]");
+        }
+    }
+
+    public Upgrade Get(UpgradeType type) => _upgrades[type];
+
+    public bool TryLevelUp(UpgradeType type)
+    {
+        // 최대 레벨이면 올리지 않는다
+        if (!_upgrades[type].TryLevelUp())
+        {
+            return false;
+        }
+
+        // 오른 레벨을 저장한다
+        _repository.Save(type, _upgrades[type].Level);
+
+        // 레벨이 올랐음을 알린다
+        OnUpgradeChanged?.Invoke();
+        return true;
+    }
+}
