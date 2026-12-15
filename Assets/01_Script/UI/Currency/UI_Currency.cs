@@ -30,5 +30,7 @@ public class UI_Currency : MonoBehaviour
         // 골드와 젬을 K·M 단위로 줄여 표시한다
         _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
         _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToFormattedString();
+        
+        Currency gold = CurrencyManager.Instance.Get(CurrencyType.Gold);
     }
 }
