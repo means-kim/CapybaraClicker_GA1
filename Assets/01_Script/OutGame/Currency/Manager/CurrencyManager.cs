@@ -64,7 +64,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         _balances[index] += amount;
 
         // 바뀐 잔액을 저장한다
-        _repository.Save(amount.Type, _balances[index].Amount);
+        _repository.Save(_balances[index]);
 
         // 재화가 바뀌었음을 알린다
         OnCurrencyChanged?.Invoke();
@@ -83,7 +83,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         _balances[index] -= cost;
 
         // 바뀐 잔액을 저장한다
-        _repository.Save(cost.Type, _balances[index].Amount);
+        _repository.Save(_balances[index]);
 
         // 재화가 바뀌었음을 알린다
         OnCurrencyChanged?.Invoke();

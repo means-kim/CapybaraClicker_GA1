@@ -6,13 +6,13 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 {
     private const string KeyPrefix = "Currency_";
 
-    public void Save(CurrencyType type, double balance)
+    public void Save(Currency balance)
     {
         // PlayerPrefs는 double을 지원하지 않으니 정밀도를 잃지 않게 문자열로 바꾼다
-        string value = balance.ToString("R", CultureInfo.InvariantCulture);
+        string value = balance.Amount.ToString("R", CultureInfo.InvariantCulture);
 
         // 재화 종류별 키에 저장하고 디스크에 기록한다
-        PlayerPrefs.SetString(KeyPrefix + type, value);
+        PlayerPrefs.SetString(KeyPrefix + balance.Type, value);
         PlayerPrefs.Save();
     }
 
