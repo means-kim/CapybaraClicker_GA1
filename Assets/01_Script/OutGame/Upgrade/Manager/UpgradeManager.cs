@@ -26,7 +26,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // PlayerPrefs 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository();
+        // _repository = new PlayerPrefsUpgradeRepository();
+        
+        // 통합 저장소를 쓴다.
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 테이블이 없으면 만들 수 없다
         if (_specTable == null)
