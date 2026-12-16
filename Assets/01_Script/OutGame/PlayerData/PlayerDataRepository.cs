@@ -1,4 +1,7 @@
 // 플레이어 데이터를 메모리에 캐싱해 두고 재화와 업그레이드 레벨을 저장하고 불러오는 저장소
+
+using UnityEngine;
+
 public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     // 캐싱하고 있는 플레이어 데이터
@@ -6,6 +9,8 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void Save(Currency balance)
     {
+        Debug.Log("저장");
+        
         // 재화 종류를 키로 잔액을 덮어쓴다
         _data.currencies[balance.Type] = balance.Amount;
     }
@@ -23,6 +28,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void Save(UpgradeType type, int level)
     {
+        Debug.Log("저장");
         // 업그레이드 종류를 키로 레벨을 덮어쓴다
         _data.upgrades[type] = level;
     }
