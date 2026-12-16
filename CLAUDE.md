@@ -87,3 +87,5 @@ Unity에서 더 지키는 것:
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
 - 테스트 코드는 없다(`com.unity.test-framework` 패키지만 설치됨).
+- `Assets/01_Script/InGame` 아래의 C# 파일을 다룰 때는 `.claude/rules/ingame.md`를 읽는다.
+- `Assets/01_Script/OutGame`과 `Assets/01_Script/UI` 아래의 C# 파일을 다룰 때는 `.claude/rules/outgame.md`를 읽는다.
