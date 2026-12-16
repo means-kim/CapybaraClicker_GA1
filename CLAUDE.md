@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 게임
 
-세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity 6000.3.22f1과 URP 2D Renderer를 기준으로 하며, 씬은 `Assets/00_Scene/GameScene.unity` 하나다.
+세로 화면(1080×2400) 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다. Unity 6000.3.22f1과 URP 2D Renderer를 기준으로 하며, 씬은 Assets/00_Scene의 LoginScene(빌드 0번)과 GameScene(빌드 1번) 둘이다. 게임은 LoginScene에서 시작한다.
 
 - 세로 1080×2400은 HUD와 UI_Login 프리팹의 Canvas Scaler 기준 해상도다. `ProjectSettings`의 기본 창 크기(1920×1080, 웹 960×600)와는 별개다.
 
