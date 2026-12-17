@@ -28,7 +28,7 @@ public static class ServerApi
             {
                 if (!string.IsNullOrEmpty(token))
                 {
-                    request.SetRequestHeader("Authorization", "Bearer" + token);
+                    request.SetRequestHeader("Authorization", "Bearer " + token);
                 }
                 
                 await request.SendWebRequest().ToUniTask();
@@ -55,7 +55,7 @@ public static class ServerApi
             {
                 if (!string.IsNullOrEmpty(token))
                 {
-                    request.SetRequestHeader("Authorization", "Bearer" + token);
+                    request.SetRequestHeader("Authorization", "Bearer " + token);
                 }
                 
                 await request.SendWebRequest().ToUniTask();
