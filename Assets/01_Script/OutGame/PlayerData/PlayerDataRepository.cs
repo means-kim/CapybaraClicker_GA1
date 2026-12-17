@@ -9,11 +9,18 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     // 캐싱하고 있는 플레이어 데이터
     private PlayerData _data = new PlayerData();
+
+    private string _token;
+
+    public PlayerDataRepository(string token)
+    {
+        _token = token;
+    }
     
     // 서버 로드/저장
     public async UniTask LoadAsync()
     {
-        ServerRespons respons = await ServerApi.GetAsync("/player");
+        ServerRespons respons = await ServerApi.GetAsync("/player", _token);
 
         if (respons.IsSuccess)
         {
@@ -29,7 +36,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     public async UniTask SaveAsync()
     {
         string json = JsonConvert.SerializeObject(_data, Formatting.Indented);
-        ServerRespons respons = await ServerApi.PostAsync("/player", json);
+        ServerRespons respons = await ServerApi.PostAsync("/player", json, _token);
         if (respons.IsSuccess)
         {
             Debug.Log("서버 저장 완료!");
