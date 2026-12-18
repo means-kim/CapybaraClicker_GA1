@@ -5,12 +5,13 @@ using UnityEngine;
 // 업그레이드 테이블로 종류별 Upgrade를 만들고 레벨업을 관리하는 싱글톤 매니저
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
-    [SerializeField] private UpgradeSpecTableSO _specTable;
-
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
 
     // 업그레이드 레벨을 저장하고 불러오는 저장소
     private IUpgradeRepository _repository;
+
+    // 업그레이드 기획 값(UpgradeSpec) 목록을 불러오는 저장소
+    private IUpgradeSpecRepository _specRepository;
 
     // 업그레이드 레벨이 오르면 오른 업그레이드를 읽기 전용으로 넘겨 알린다
     public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
@@ -43,15 +44,16 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 통합 저장소를 쓴다.
         _repository = PlayerDataManager.Instance.UpgradeRepository;
 
-        // 테이블이 없으면 만들 수 없다
-        if (_specTable == null)
+        // 로그인 뒤 서버에서 불러 둔 기획 값 저장소를 쓴다. 없으면 만들 수 없다
+        _specRepository = PlayerDataManager.Instance.UpgradeSpecRepository;
+        if (_specRepository == null)
         {
-            throw new InvalidOperationException("UpgradeSpecTableSO가 연결되지 않았습니다.");
+            throw new InvalidOperationException("업그레이드 기획 값을 아직 불러오지 않았습니다.");
         }
 
         // 테이블 줄마다 저장된 레벨의 Upgrade를 만들고 겹친 종류를 모은다
         List<UpgradeType> duplicated = new List<UpgradeType>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in _specRepository.LoadAll())
         {
             // 저장된 레벨이 범위를 벗어났으면 0부터 최대 레벨 안으로 맞춘다
             int savedLevel = Math.Clamp(_repository.Load(spec.Type), 0, Math.Max(0, spec.MaxLevel));
