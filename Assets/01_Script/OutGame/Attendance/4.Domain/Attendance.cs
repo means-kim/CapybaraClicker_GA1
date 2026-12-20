@@ -85,6 +85,25 @@ public class Attendance : IReadOnlyAttendance
         LastClaimDate = lastClaimDate?.Date;
     }
 
+    // 저장값으로 출석을 복원한다. 값이 없거나, 받은 칸이 0~7 밖이거나, 두 값이 서로 맞지 않으면 처음 상태로 만든다
+    public static Attendance Restore(IReadOnlyList<AttendanceRewardSpec> rewards, int? claimedCount, DateTime? lastClaimDate)
+    {
+        // 받은 칸 수가 없거나 0~7 밖이면 처음 상태다
+        if (!claimedCount.HasValue || claimedCount.Value < 0 || claimedCount.Value > SlotCount)
+        {
+            return new Attendance(rewards);
+        }
+
+        // 받은 칸이 있는데 수령일이 없거나, 받은 칸이 없는데 수령일이 있으면 처음 상태다
+        if ((claimedCount.Value > 0) != lastClaimDate.HasValue)
+        {
+            return new Attendance(rewards);
+        }
+
+        // 수령일이 오늘보다 미래여도 깨진 값으로 보지 않고 그대로 담는다
+        return new Attendance(rewards, claimedCount.Value, lastClaimDate);
+    }
+
     // 받은 적이 없거나 오늘이 마지막 수령일보다 뒤면 받을 수 있다
     public bool CanClaim(DateTime today)
     {
@@ -94,7 +113,7 @@ public class Attendance : IReadOnlyAttendance
             return true;
         }
 
-        // 날짜만 비교해 오늘이 마지막 수령일보다 뒤인지 본다
+        // 날짜만 비교해 오늘이 마지막 수령일보다 뒤인지 본다. 시계가 거꾸로 가 오늘이 앞이면 받을 수 없다
         return today.Date > LastClaimDate.Value;
     }
 
@@ -107,14 +126,17 @@ public class Attendance : IReadOnlyAttendance
             throw new ArgumentOutOfRangeException(nameof(index), index, $"칸 번호는 0부터 {SlotCount - 1}까지여야 합니다.");
         }
 
+        // 7일차 다음 날이면 판을 비운 받은 칸 수로 본다
+        int boardClaimedCount = GetBoardClaimedCount(today);
+
         // 받은 칸 수보다 앞 칸은 받은 칸이다
-        if (index < ClaimedCount)
+        if (index < boardClaimedCount)
         {
             return AttendanceSlotState.Claimed;
         }
 
         // 받은 칸 바로 다음 칸은 오늘 받을 수 있을 때만 오늘 칸이다
-        if (index == ClaimedCount && CanClaim(today))
+        if (index == boardClaimedCount && CanClaim(today))
         {
             return AttendanceSlotState.Ready;
         }
@@ -133,13 +155,27 @@ public class Attendance : IReadOnlyAttendance
             return false;
         }
 
-        // 다음 칸의 보상을 고른다
-        reward = GetReward(ClaimedCount);
+        // 7일차 다음 날이면 판을 비운 뒤 다음 칸 하나의 보상을 고른다. 빠진 날이 있어도 한 칸만 받는다
+        int boardClaimedCount = GetBoardClaimedCount(today);
+        reward = GetReward(boardClaimedCount);
 
         // 받은 칸을 하나 늘리고 오늘을 마지막 수령일로 적는다
-        ClaimedCount++;
+        ClaimedCount = boardClaimedCount + 1;
         LastClaimDate = today.Date;
         return true;
+    }
+
+    // 오늘 기준 이번 판의 받은 칸 수. 7칸을 다 받았고 오늘 받을 수 있으면(7일차 다음 날 이후) 판을 비워 0으로 본다
+    private int GetBoardClaimedCount(DateTime today)
+    {
+        // 7칸을 모두 받았고 날짜가 지났으면 새 판이다
+        if (ClaimedCount == SlotCount && CanClaim(today))
+        {
+            return 0;
+        }
+
+        // 그 밖에는 저장된 받은 칸 수 그대로다
+        return ClaimedCount;
     }
 
     // index번 칸(0부터, 0이 1일차)의 보상을 재화 값으로 돌려준다

@@ -37,6 +37,14 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
             return null;
         }
 
+        // 문자열로 들어 있으면 기본값을 달리해 읽어도 같은 값이 나온다. 그때는 정수로 바꿔 보고, 못 바꾸면 null을 돌려준다
+        string text = PlayerPrefs.GetString(_claimedCountKey, "a");
+        if (text == PlayerPrefs.GetString(_claimedCountKey, "b"))
+        {
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : null;
+        }
+
+        // 정수로 들어 있으면 그대로 돌려준다
         return PlayerPrefs.GetInt(_claimedCountKey);
     }
 

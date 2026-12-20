@@ -53,10 +53,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 로그인한 이메일의 PlayerPrefs 저장소를 만든다
         _repository = new PlayerPrefsAttendanceRepository(AccountManager.Instance.Email);
 
-        // 저장된 출석 기록을 불러와 출석 엔티티를 다시 만든다. 값이 없으면 처음 상태다
-        int claimedCount = _repository.LoadClaimedCount() ?? 0;
-        DateTime? lastClaimDate = _repository.LoadLastClaimDate();
-        _attendance = new Attendance(_rewardTable.Rewards, claimedCount, lastClaimDate);
+        // 저장된 출석 기록을 불러와 출석 엔티티를 복원한다. 값이 없거나 깨졌으면 처음 상태다
+        _attendance = Attendance.Restore(_rewardTable.Rewards, _repository.LoadClaimedCount(), _repository.LoadLastClaimDate());
     }
 
     // 출석을 읽기 전용으로 넘긴다. 기록은 TryClaim으로만 바꾼다
