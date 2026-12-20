@@ -11,7 +11,7 @@ public class UI_AttendanceSlot : MonoBehaviour
     [SerializeField] private Image _coinImage;
     [SerializeField] private TextMeshProUGUI _amountText;
 
-    public void Refresh(int day, Currency reward, Sprite icon)
+    public void Refresh(int day, Currency reward, Sprite icon, AttendanceSlotState state)
     {
         // 일차를 "N일차"로 적는다
         _dayText.text = $"{day}일차";
@@ -22,8 +22,8 @@ public class UI_AttendanceSlot : MonoBehaviour
         // 양을 K·M 단위로 줄여 적는다
         _amountText.text = reward.ToFormattedString();
 
-        // 칸 상태는 아직 모두 "아직 오지 않은 칸"이라 받은 칸·오늘 칸 표시를 끈다
-        _highlight.SetActive(false);
-        _check.SetActive(false);
+        // 받은 칸은 Check, 오늘 받을 칸은 Highlight를 켜고 나머지는 끈다
+        _check.SetActive(state == AttendanceSlotState.Claimed);
+        _highlight.SetActive(state == AttendanceSlotState.Ready);
     }
 }
