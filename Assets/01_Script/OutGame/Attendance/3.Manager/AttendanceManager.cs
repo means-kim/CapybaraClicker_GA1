@@ -57,6 +57,20 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _attendance = Attendance.Restore(_rewardTable.Rewards, _repository.LoadClaimedCount(), _repository.LoadLastClaimDate());
     }
 
+    private void Update()
+    {
+        // 들고 있는 날짜와 지금 날짜가 같으면 할 일이 없다
+        DateTime now = DateTime.Now.Date;
+        if (now == _today)
+        {
+            return;
+        }
+
+        // 자정이 지났거나 시계가 바뀌었으면(앞이든 뒤든) 날짜를 바꾸고 알린다
+        _today = now;
+        OnAttendanceChanged?.Invoke();
+    }
+
     // 출석을 읽기 전용으로 넘긴다. 기록은 TryClaim으로만 바꾼다
     public IReadOnlyAttendance Get() => _attendance;
 
