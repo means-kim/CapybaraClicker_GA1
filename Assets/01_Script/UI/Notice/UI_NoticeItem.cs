@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,8 +18,28 @@ public class UI_NoticeItem : MonoBehaviour
     [SerializeField] private Sprite _eventTagSprite;
     [SerializeField] private Sprite _updateTagSprite;
 
-    public void Bind(Notice notice)
+    private Notice _notice;
+    private Action<Notice> _onClick;
+
+    private void Start()
     {
+        // 줄을 누르면 콜백에 공지를 넘긴다
+        _button.onClick.AddListener(OnButtonClicked);
+    }
+
+    private void OnDestroy()
+    {
+        // 버튼 구독을 끊는다
+        _button.onClick.RemoveListener(OnButtonClicked);
+    }
+
+    public void Bind(Notice notice, Action<Notice> onClick)
+    {
+        // 공지와 누름 콜백을 들고 있는다
+        _notice = notice;
+        _onClick = onClick;
+
+
         // 종류에 맞는 태그 그림을 고른다
         Sprite sprite;
         switch (notice.Type)
@@ -42,5 +63,11 @@ public class UI_NoticeItem : MonoBehaviour
 
         // 읽음 표시는 아직 없으므로 UnreadDot을 끈다
         _unreadDot.SetActive(false);
+    }
+
+    private void OnButtonClicked()
+    {
+        // 들고 있는 공지를 콜백에 넘긴다
+        _onClick?.Invoke(_notice);
     }
 }

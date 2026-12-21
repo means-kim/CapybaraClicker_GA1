@@ -10,6 +10,7 @@ public class UI_NoticePopup : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _errorText;
     [SerializeField] private RectTransform _content;
     [SerializeField] private UI_NoticeItem _itemPrefab;
+    [SerializeField] private UI_NoticeDetailPopup _detailPopup;
 
     // 줄을 풀에서 만들고 돌려보내는 팩토리
     private PoolFactory<UI_NoticeItem> _itemFactory;
@@ -62,6 +63,13 @@ public class UI_NoticePopup : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    private void OnItemClicked(Notice notice)
+    {
+        // 상세 창에 공지를 열고 목록 창을 끈다
+        _detailPopup.Open(notice);
+        Close();
+    }
+
     private void Refresh()
     {
         // 들고 있던 줄을 모두 풀로 돌려보낸다
@@ -80,7 +88,7 @@ public class UI_NoticePopup : MonoBehaviour
             item.transform.SetParent(_content, false);
             item.transform.localScale = Vector3.one;
             item.transform.SetAsLastSibling();
-            item.Bind(notice);
+            item.Bind(notice, OnItemClicked);
             _items.Add(item);
         }
 
