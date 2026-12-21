@@ -84,3 +84,6 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# NuGet 패키지에 딸려 온 Visual Studio용 스크립트
+/Packages/Microsoft.CodeAnalysis.BannedApiAnalyzers.*/
