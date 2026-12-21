@@ -10,8 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
-- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 공지사항(목록·상세·안 읽음 표시), 게임 서버 저장
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
 - 요청에 없는 기능은 추가하지 않는다.
 
 ## 용어
@@ -26,11 +26,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 업그레이드 | UpgradeType, UpgradeSpec |
 | 계정 | Account |
 | 출석 | AttendanceManager |
+| 공지사항 | Notice |
 
 ## 파일 자리
 
 - 새 에셋은 `Assets` 아래의 기존 번호 폴더에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`(현재 비어 있음)에 둔다. 스크립트는 현재 빈 템플릿 `test.cs` 하나뿐이다.
-- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
+- 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup, UI_NoticePopup, UI_NoticeItem, UI_NoticeDetailPopup)로 나눈다. `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
 - GameScene의 Hierarchy는 `---Manager---`, `---Click---`, `---Game---`, `---UI---` 네 묶음이다(실제 오브젝트 이름에는 공백 패딩이 있다). Main Camera는 묶음 밖에 있다. 새 오브젝트도 맞는 묶음 아래에 둔다. Global Light 2D는 현재 씬에 없다.
 - Stage, Capybara, Duck 프리팹 인스턴스는 `---Game---` 아래에, HUD와 EventSystem은 `---UI---` 아래에, BGM(AudioSource)은 `---Manager---` 아래에 있다. Capybara 프리팹은 루트에 Box Collider 2D가 있고 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `obj`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹(YAML) 수정과 에셋 이동은 Unity Editor 또는 `unity-editor-mcp`로 하고, `.meta` 파일은 에셋과 함께 관리한다.
