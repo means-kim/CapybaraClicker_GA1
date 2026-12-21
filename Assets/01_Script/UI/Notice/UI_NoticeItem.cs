@@ -33,12 +33,11 @@ public class UI_NoticeItem : MonoBehaviour
         _button.onClick.RemoveListener(OnButtonClicked);
     }
 
-    public void Bind(Notice notice, Action<Notice> onClick)
+    public void Bind(Notice notice, bool isUnread, Action<Notice> onClick)
     {
         // 공지와 누름 콜백을 들고 있는다
         _notice = notice;
         _onClick = onClick;
-
 
         // 종류에 맞는 태그 그림을 고른다
         Sprite sprite;
@@ -61,8 +60,8 @@ public class UI_NoticeItem : MonoBehaviour
         _titleText.text = notice.Title;
         _descriptionText.text = notice.Summary;
 
-        // 읽음 표시는 아직 없으므로 UnreadDot을 끈다
-        _unreadDot.SetActive(false);
+        // 안 읽은 공지만 UnreadDot을 켠다
+        _unreadDot.SetActive(isUnread);
     }
 
     private void OnButtonClicked()

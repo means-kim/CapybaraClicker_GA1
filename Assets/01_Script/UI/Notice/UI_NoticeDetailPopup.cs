@@ -60,6 +60,9 @@ public class UI_NoticeDetailPopup : MonoBehaviour
         gameObject.SetActive(true);
         Canvas.ForceUpdateCanvases();
         _bodyScroll.verticalNormalizedPosition = 1f;
+
+        // 이 공지를 읽음으로 바꾼다
+        NoticeManager.Instance.MarkAsRead(notice.Id);
     }
 
     private void OnListButtonClicked()

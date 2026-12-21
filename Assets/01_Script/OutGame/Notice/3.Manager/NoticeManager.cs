@@ -14,6 +14,9 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
     // 공지 목록을 읽어 오는 저장소
     private INoticeRepository _repository;
 
+    // 읽은 공지 id를 저장하는 저장소
+    private INoticeReadRepository _readRepository;
+
     // 첫 읽기를 시작했는지
     private bool _hasStartedLoading;
 
@@ -42,6 +45,10 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
 
         // Supabase 저장소를 만든다
         _repository = new SupabaseNoticeRepository();
+
+        // 로그인한 이메일로 읽음 저장소를 만들고, 불러온 값(깨졌으면 null)으로 공지판을 만든다
+        _readRepository = new PlayerPrefsNoticeReadRepository(AccountManager.Instance.Email);
+        _board = new NoticeBoard(_readRepository.LoadReadIds());
     }
 
     private void Update()
@@ -59,6 +66,18 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
 
     // 공지판을 읽기 전용으로 넘긴다
     public IReadOnlyNoticeBoard Get() => _board;
+
+    public void MarkAsRead(long id)
+    {
+        // 새로 읽음이 되었을 때만 저장하고 알린다
+        if (!_board.TryMarkAsRead(id))
+        {
+            return;
+        }
+
+        _readRepository.SaveReadIds(_board.ReadIds);
+        OnNoticeChanged?.Invoke();
+    }
 
     private async UniTaskVoid LoadAsync()
     {

@@ -8,4 +8,10 @@ public interface IReadOnlyNoticeBoard
 
     // ErrorText를 켜야 하는지
     bool ShowsError { get; }
+
+    // 안 읽은 공지가 있는지(RedDot)
+    bool HasUnread { get; }
+
+    // 지금 목록에 있는 공지가 안 읽음인지
+    bool IsUnread(long id);
 }

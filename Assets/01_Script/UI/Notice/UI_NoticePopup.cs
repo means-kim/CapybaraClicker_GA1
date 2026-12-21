@@ -88,7 +88,7 @@ public class UI_NoticePopup : MonoBehaviour
             item.transform.SetParent(_content, false);
             item.transform.localScale = Vector3.one;
             item.transform.SetAsLastSibling();
-            item.Bind(notice, OnItemClicked);
+            item.Bind(notice, board.IsUnread(notice.Id), OnItemClicked);
             _items.Add(item);
         }
 
