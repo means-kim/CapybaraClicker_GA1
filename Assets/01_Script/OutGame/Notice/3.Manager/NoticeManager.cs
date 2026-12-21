@@ -9,6 +9,9 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
 {
     private const string LoginSceneName = "LoginScene";
 
+    // 갱신 주기를 담은 설정
+    [SerializeField] private NoticeSettingsSO _settings;
+
     private NoticeBoard _board;
 
     // 공지 목록을 읽어 오는 저장소
@@ -17,8 +20,11 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
     // 읽은 공지 id를 저장하는 저장소
     private INoticeReadRepository _readRepository;
 
-    // 첫 읽기를 시작했는지
-    private bool _hasStartedLoading;
+    // 다음 읽기를 시작할 실제 시각(Time.realtimeSinceStartup 기준)
+    private float _nextLoadTime;
+
+    // 지금 읽는 중인지
+    private bool _isLoading;
 
     // 공지판이 바뀌면 알린다. 받는 쪽은 매니저에서 값을 다시 읽는다
     public event Action OnNoticeChanged;
@@ -32,6 +38,21 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
         {
             return;
         }
+
+        // 설정이 없거나 주기가 잘못되었으면 예외로 알린다
+        if (_settings == null)
+        {
+            throw new InvalidOperationException("NoticeManager: NoticeSettingsSO가 연결되지 않았습니다.");
+        }
+
+        if (_settings.RefreshIntervalSeconds <= 0f)
+        {
+            throw new InvalidOperationException(
+                $"NoticeManager: 갱신 주기는 0보다 커야 합니다(현재 {_settings.RefreshIntervalSeconds}).");
+        }
+
+        // 첫 Update에서 바로 읽도록 0으로 둔다
+        _nextLoadTime = 0f;
 
         // 빈 공지판을 만든다
         _board = new NoticeBoard();
@@ -53,14 +74,15 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
 
     private void Update()
     {
-        // 저장소가 없거나 이미 첫 읽기를 시작했으면 할 일이 없다
-        if (_repository == null || _hasStartedLoading)
+        // 저장소가 없거나 읽는 중이거나 아직 때가 아니면 할 일이 없다
+        if (_repository == null || _isLoading || Time.realtimeSinceStartup < _nextLoadTime)
         {
             return;
         }
 
-        // 첫 Update에서 한 번 읽는다
-        _hasStartedLoading = true;
+        // 읽기를 시작하는 순간부터 주기를 센다
+        _isLoading = true;
+        _nextLoadTime = Time.realtimeSinceStartup + _settings.RefreshIntervalSeconds;
         LoadAsync().Forget();
     }
 
@@ -99,6 +121,9 @@ public class NoticeManager : SingletonBehaviour<NoticeManager>
         {
             return;
         }
+
+        // 읽기가 끝났음을 적는다
+        _isLoading = false;
 
         // 성공하면 목록을 바꾸고, 실패하면 실패를 적는다
         if (notices != null)

@@ -1677,6 +1677,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26fe4ef0ff9beb945a4d814e50d7352c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NoticeManager
+  _settings: {fileID: 11400000, guid: 16e4c5730384bba409851752f2be91c3, type: 2}
 --- !u!1001 &930948848
 PrefabInstance:
   m_ObjectHideFlags: 0
